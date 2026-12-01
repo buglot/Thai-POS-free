@@ -1,0 +1,58 @@
+/* Thai text needs a font with Thai glyphs. Most phones and computers have one of these. */
+:root {
+  font-family: 'Noto Sans Thai', 'Sarabun', 'Leelawadee UI', system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #f6f6f4;
+}
+
+body {
+  margin: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #1f4e79;
+  color: #fff;
+}
+
+.bar h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* 44 px is the smallest target a finger hits reliably on a phone. */
+.bar button {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+main {
+  padding: 1rem;
+}
+
+.health {
+  max-width: 32rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.health .up {
+  color: #1b7a3a;
+}
+
+.health .down {
+  color: #b3261e;
+}
+
+.health code {
+  word-break: break-all;
+}
