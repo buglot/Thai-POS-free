@@ -14,12 +14,5 @@ services:
     environment:
       POS_BIND: "0.0.0.0:8080"
       RUST_LOG: info
-    # The same check as the Dockerfile. `--wait` waits until it passes.
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/pos-server", "healthcheck"]
-      interval: 10s
-      timeout: 3s
-      start_period: 10s
-      start_interval: 1s
-      retries: 3
+    # The health check is in backend/Dockerfile, in one place. `--wait` waits until it passes.
     restart: unless-stopped

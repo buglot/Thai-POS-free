@@ -131,7 +131,7 @@ Each check goes through the trace middleware, so it writes one `request done` lo
 | File | What it holds |
 | --- | --- |
 | `backend/Dockerfile` | Build stage `rust:1.99.1-slim-bookworm`. Run stage `distroless/cc-debian12:nonroot`, user 65532, `HEALTHCHECK`. |
-| `compose.yaml` | The service `server`, port 8080, the health check, `restart: unless-stopped` |
+| `compose.yaml` | The service `server`, port 8080, `restart: unless-stopped`. It uses the health check of the Dockerfile. |
 | `.github/workflows/backend.yml`, job `docker` | Builds, waits for healthy, checks `/healthz`, the user, and a clean stop on SIGTERM |
 
 ## Not here yet

@@ -60,6 +60,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: The Dockerfile builds with the Rust version of rust-toolchain.toml
+        run: |
+          version=$(grep '^channel' backend/rust-toolchain.toml | cut -d '"' -f 2)
+          grep "^FROM rust:$version-" backend/Dockerfile
       - name: Build the image
         run: docker compose build
       - name: Start the server and wait until its health check passes
@@ -81,10 +85,13 @@ jobs:
           fi
       - name: docker stop sends SIGTERM and the server stops cleanly
         run: |
+          container=$(docker compose ps --quiet server)
           docker compose stop --timeout 5
           docker compose logs server > server.log
           grep "SIGTERM, shutting down" server.log
           grep "stopped" server.log
+          # 0 means it stopped by itself. A kill after the timeout gives 137.
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" = 0
       - name: Server log
         if: always()
         run: docker compose logs
