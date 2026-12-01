@@ -2,6 +2,8 @@
 
 mod money;
 mod promptpay;
+mod role;
 
 pub use money::Satang;
 pub use promptpay::{PromptPayAmountError, PromptPayId, PromptPayIdError, PromptPayKind};
+pub use role::{Permission, Role};
