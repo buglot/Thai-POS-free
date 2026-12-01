@@ -72,3 +72,9 @@ Order A2 > Move
 - Thai text uses a line height of at least 1.5, so vowels and tone marks are not cut.
 - An error shows a translated sentence and its trace ID.
 - A change that cannot be undone asks first. Other changes happen at once and can be set back.
+
+## UI kit
+
+[`T-10-ui-kit.png`](T-10-ui-kit.png) sets the colours, type, spacing, button sizes and states, text field and status badge for every screen.
+It is drawn from real HTML and CSS in [`kit/`](kit/), so each size in the picture is the size in the app.
+To change it, edit `kit/tokens.css` or `kit/components.html`, take a new screenshot, and put both in the same pull request.
