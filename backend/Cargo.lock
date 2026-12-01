@@ -207,6 +207,7 @@ name = "pos-kernel"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "pos-domain",
  "serde",
  "serde_json",
  "tokio",
