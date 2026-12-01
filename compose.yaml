@@ -1,0 +1,18 @@
+# Starts the Thai POS server on a shop computer or a cloud server.
+#
+#   docker compose up --build --wait
+#
+# Then open http://localhost:8080/healthz.
+
+services:
+  server:
+    build: ./backend
+    # A fixed name, so `docker inspect thai-pos-server` finds the image.
+    image: thai-pos-server
+    ports:
+      - "8080:8080"
+    environment:
+      POS_BIND: "0.0.0.0:8080"
+      RUST_LOG: info
+    # The health check is in backend/Dockerfile, in one place. `--wait` waits until it passes.
+    restart: unless-stopped
