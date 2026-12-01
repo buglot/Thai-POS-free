@@ -59,6 +59,35 @@ classDiagram
     +compute(lines, discount_asked, service_rate, vat_mode)$ Bill
   }
 
+  class PromptPayId {
+    <<struct, promptpay.rs>>
+    -PromptPayKind kind
+    -String digits
+    +parse(raw: &str)$ Result~PromptPayId, PromptPayIdError~
+    +kind() PromptPayKind
+    +digits() &str
+    +qr_text(amount: Satang) Result~String, PromptPayAmountError~
+  }
+
+  class PromptPayKind {
+    <<enum, promptpay.rs>>
+    Mobile
+    TaxId
+    EWallet
+  }
+
+  class PromptPayIdError {
+    <<enum, promptpay.rs>>
+    BadFormat
+    BadCheckDigit
+  }
+
+  class PromptPayAmountError {
+    <<enum, promptpay.rs>>
+    ZeroOrNegative
+    TooLarge
+  }
+
   class Role {
     <<enum, role.rs>>
     Employee
@@ -90,6 +119,10 @@ classDiagram
   Bill ..> VatMode : compute reads
   Rate ..> Satang : ratio
   Role ..> Permission : can
+  PromptPayId *-- PromptPayKind : kind
+  PromptPayId ..> PromptPayIdError : parse refuses with
+  PromptPayId ..> PromptPayAmountError : qr_text refuses with
+  PromptPayId ..> Satang : qr_text reads amount
 ```
 
 The same diagram as a picture, for places that cannot draw Mermaid, such as a pull request description: [`domain-classes.png`](domain-classes.png). When you change the diagram above, render the picture again.
@@ -109,6 +142,10 @@ The same diagram as a picture, for places that cannot draw Mermaid, such as a pu
 | `VatMode` | `bill.rs` | How VAT (ภาษีมูลค่าเพิ่ม) is charged: none, inside the price, or on top. | A VAT rate cannot exist without its mode. |
 | `BillLine` | `bill.rs` | One order row: unit price and quantity. | The quantity cannot be negative. |
 | `Bill` | `bill.rs` | The result: subtotal, discount (ส่วนลด), service charge (ค่าบริการ), VAT and total. | The total is never below zero. |
+| `PromptPayId` | `promptpay.rs` | A checked PromptPay (พร้อมเพย์) receiver, and the QR text for an amount. | Only `parse` makes one, so a QR never gets an unchecked receiver. |
+| `PromptPayKind` | `promptpay.rs` | Mobile, tax ID or e-wallet. | Each kind goes in its own sub-field of field 29. |
+| `PromptPayIdError` | `promptpay.rs` | Why `parse` refused: wrong format, or wrong check digit. | A screen shows a different text for each reason. |
+| `PromptPayAmountError` | `promptpay.rs` | Why `qr_text` refused: zero or less, or too large. | A bill with nothing left to pay needs no QR. |
 | `Role` | `role.rs` | Employee (พนักงาน), Manager (ผู้จัดการ), Admin (ผู้ดูแลระบบ). | A higher role can do all that a lower role can. |
 | `Permission` | `role.rs` | One thing a person may do, such as `Refund`. | Code asks `role.can(permission)`, never "is this a manager?". |
 
@@ -139,9 +176,23 @@ Example with VAT on top: one dish at 100.00 baht (บาท), 10% service charge
 | VAT, 7% of 110.00 | 7.70 |
 | Total | 117.70 |
 
+## How `PromptPayId` is used
+
+```mermaid
+flowchart TD
+  A["Admin types the receiver, such as 080-123 4567"] --> B["PromptPayId::parse"]
+  B -- "Err(BadFormat) or Err(BadCheckDigit)" --> X["Settings screen shows the reason"]
+  B -- "Ok(PromptPayId)" --> C["Cashier opens the bill, amount left = 117.70"]
+  C --> D["id.qr_text(Satang(11770))"]
+  D -- "Err(ZeroOrNegative) or Err(TooLarge)" --> Y["No QR is shown"]
+  D -- "Ok(text)" --> E["Screen draws the text as a QR"]
+  E --> F["Customer scans with a bank app and pays 117.70"]
+```
+
+`qr_text` writes the EMVCo fields in this order: `00` version, `01` dynamic QR, `29` receiver, `58` country `TH`, `53` currency `764` (baht, บาท), `54` amount, `63` CRC. `promptpay.rs` explains each field.
+
 ## Not here yet
 
 | Type | Comes with |
 | --- | --- |
-| `PromptPayId` and its errors | PR #12, T-06 |
 | `ItemStatus` | T-05 |
