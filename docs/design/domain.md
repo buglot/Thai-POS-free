@@ -92,6 +92,8 @@ classDiagram
   Role ..> Permission : can
 ```
 
+The same diagram as a picture, for places that cannot draw Mermaid, such as a pull request description: [`domain-classes.png`](domain-classes.png). When you change the diagram above, render the picture again.
+
 | Arrow | Meaning |
 | --- | --- |
 | `*--` | Is made of. A `Bill` is five `Satang` amounts. |
