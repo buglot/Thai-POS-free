@@ -8,6 +8,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+# `TraceId` lives in the domain crate, so an item move and the request log share one type.
+pos-domain = { path = "../domain" }
 # The web framework. `json` writes the error body. `matched-path` names the route in the log.
 axum = { version = "0.8", default-features = false, features = ["json", "matched-path"] }
 # The error body is JSON.
