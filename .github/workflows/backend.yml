@@ -48,3 +48,46 @@ jobs:
         run: cargo install cargo-audit --locked
       - name: Known vulnerabilities in dependencies
         run: cargo audit --deny warnings
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        # compose.yaml is at the repository root.
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker compose build
+      - name: Start the server and wait until its health check passes
+        run: docker compose up --wait --wait-timeout 60
+      - name: /healthz answers ok with a trace ID
+        run: |
+          curl --silent --show-error --fail --dump-header headers.txt --output body.json http://127.0.0.1:8080/healthz
+          cat headers.txt body.json
+          test "$(cat body.json)" = '{"status":"ok"}'
+          grep --ignore-case --extended-regexp '^x-trace-id: [0-9a-f]{32}' headers.txt
+      - name: The image does not run as root
+        run: |
+          user="$(docker inspect --format '{{.Config.User}}' thai-pos-server)"
+          echo "Config.User: $user"
+          uid="${user%%:*}"
+          if [ -z "$uid" ] || [ "$uid" = "0" ] || [ "$uid" = "root" ]; then
+            echo "The image runs as root."
+            exit 1
+          fi
+      - name: docker stop sends SIGTERM and the server stops cleanly
+        run: |
+          docker compose stop --timeout 5
+          docker compose logs server > server.log
+          grep "SIGTERM, shutting down" server.log
+          grep "stopped" server.log
+      - name: Server log
+        if: always()
+        run: docker compose logs
+      - name: Remove the container
+        if: always()
+        run: docker compose down
