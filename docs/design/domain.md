@@ -88,6 +88,41 @@ classDiagram
     TooLarge
   }
 
+  class ItemStatus {
+    <<enum, order.rs>>
+    Requested
+    Queued
+    Cooking
+    Ready
+    Served
+    Voided
+    +check_move(to, trace_id) Result~AllowedMove, RefusedMove~
+    +is_billed() bool
+    -moves() list of next state and Permission
+  }
+
+  class AllowedMove {
+    <<struct, order.rs>>
+    +ItemStatus from
+    +ItemStatus to
+    +Permission permission
+    +TraceId trace_id
+  }
+
+  class RefusedMove {
+    <<struct, order.rs>>
+    +ItemStatus from
+    +ItemStatus to
+    +TraceId trace_id
+  }
+
+  class TraceId {
+    <<struct, trace_id.rs>>
+    -String 32 hex digits, the tuple field .0
+    +parse(text: &str)$ Option~TraceId~
+    +to_string() String
+  }
+
   class Role {
     <<enum, role.rs>>
     Employee
@@ -119,6 +154,11 @@ classDiagram
   Bill ..> VatMode : compute reads
   Rate ..> Satang : ratio
   Role ..> Permission : can
+  ItemStatus ..> AllowedMove : check_move returns
+  ItemStatus ..> RefusedMove : check_move refuses with
+  AllowedMove *-- Permission : needs
+  AllowedMove *-- TraceId : request
+  RefusedMove *-- TraceId : request
   PromptPayId *-- PromptPayKind : kind
   PromptPayId ..> PromptPayIdError : parse refuses with
   PromptPayId ..> PromptPayAmountError : qr_text refuses with
@@ -146,6 +186,10 @@ The same diagram as a picture, for places that cannot draw Mermaid, such as a pu
 | `PromptPayKind` | `promptpay.rs` | Mobile, tax ID or e-wallet. | Each kind goes in its own sub-field of field 29. |
 | `PromptPayIdError` | `promptpay.rs` | Why `parse` refused: wrong format, or wrong check digit. | A screen shows a different text for each reason. |
 | `PromptPayAmountError` | `promptpay.rs` | Why `qr_text` refused: zero or less, or too large. | A bill with nothing left to pay needs no QR. |
+| `ItemStatus` | `order.rs` | Where one order item is: requested, queued, cooking, ready, served or voided. | `moves` lists every allowed move in one place. Voided is final. |
+| `AllowedMove` | `order.rs` | A move the rules allow, the permission it needs, and the request's trace ID. | The caller checks `role.can(permission)`. T-08 saves it as an order history row. |
+| `RefusedMove` | `order.rs` | A move the rules refuse, and the request's trace ID. | The error on screen and the log line name the request. |
+| `TraceId` | `trace_id.rs` | 32 lowercase hex digits, not all `0`. The ID of one request. | Only `parse` makes one. The kernel uses this same type. |
 | `Role` | `role.rs` | Employee (พนักงาน), Manager (ผู้จัดการ), Admin (ผู้ดูแลระบบ). | A higher role can do all that a lower role can. |
 | `Permission` | `role.rs` | One thing a person may do, such as `Refund`. | Code asks `role.can(permission)`, never "is this a manager?". |
 
@@ -176,6 +220,32 @@ Example with VAT on top: one dish at 100.00 baht (บาท), 10% service charge
 | VAT, 7% of 110.00 | 7.70 |
 | Total | 117.70 |
 
+## How an item moves
+
+```mermaid
+stateDiagram-v2
+  [*] --> Requested: customer sends from the table QR
+  [*] --> Queued: staff add the item
+  Requested --> Queued: Operate, staff accept
+  Queued --> Cooking: Operate
+  Queued --> Ready: Operate, no cooking, such as a drink
+  Cooking --> Ready: Operate
+  Ready --> Served: Operate
+  Ready --> Cooking: Operate, set back a mis-tap
+  Served --> Ready: Operate, set back a mis-tap
+  Cooking --> Queued: VoidStartedItem
+  Requested --> Voided: Operate, staff refuse
+  Queued --> Voided: Operate
+  Cooking --> Voided: VoidStartedItem
+  Ready --> Voided: VoidStartedItem
+  Served --> Voided: VoidStartedItem
+  Voided --> [*]
+```
+
+`Operate` is held by every role. `VoidStartedItem` needs a manager (ผู้จัดการ) or an admin (ผู้ดูแลระบบ).
+Cooking back to queued needs `VoidStartedItem` too. Otherwise an employee (พนักงาน) could set a started dish back to queued and then void it without a manager.
+`Requested` and `Voided` items are not on the bill.
+
 ## How `PromptPayId` is used
 
 ```mermaid
@@ -195,4 +265,3 @@ flowchart TD
 
 | Type | Comes with |
 | --- | --- |
-| `ItemStatus` | T-05 |

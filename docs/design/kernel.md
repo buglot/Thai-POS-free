@@ -20,16 +20,17 @@ classDiagram
     -TraceId CURRENT, one per tokio task$
     +middleware(Request, Next)$ Response
     +current()$ TraceId
+    -fresh()$ TraceId
+    -from_traceparent(header)$ Option~TraceId~
+    -for_request(HeaderMap)$ TraceId
     -is_lower_hex(text, len)$ bool
     -is_all_zero(text)$ bool
   }
 
   class TraceId {
-    <<struct, trace.rs>>
+    <<struct, pos-domain trace_id.rs>>
     -String 32 hex digits, the tuple field .0
-    -fresh()$ TraceId
-    -from_traceparent(header)$ Option~TraceId~
-    -for_request(HeaderMap)$ TraceId
+    +parse(text: &str)$ Option~TraceId~
     +to_string() String
   }
 
@@ -75,7 +76,7 @@ The same diagram as a picture, for places that cannot draw Mermaid, such as a pu
 | Type | File | What it is | Rule it keeps |
 | --- | --- | --- | --- |
 | `trace` module | `trace.rs` | The middleware and the task-local `CURRENT` | Add the middleware last, so it wraps every route. |
-| `TraceId` | `trace.rs` | 32 lowercase hex digits, not all `0` | Only `trace.rs` makes one, so every `TraceId` is valid. |
+| `TraceId` | `pos-domain`, `trace_id.rs` | 32 lowercase hex digits, not all `0` | Only `TraceId::parse` makes one. The kernel re-exports it as `trace::TraceId`, so an item move and the request log share one type. |
 | `ErrorCode` | `error.rs` | `invalid` (422) or `internal` (500) | The frontend has Thai and English text for each code. A story adds the codes it needs. |
 | `AppError` | `error.rs` | What a handler returns when it refuses or fails | An `internal` error keeps its detail in the log, never in the body. |
 | `ErrorBody` | `error.rs` | The JSON the browser reads: `code`, `message`, `trace_id` | Private. Only `AppError` writes it. |
@@ -90,7 +91,7 @@ sequenceDiagram
   participant L as Log
 
   B->>M: request, maybe with traceparent
-  M->>M: TraceId::for_request: reuse a valid traceparent, else fresh()
+  M->>M: for_request: reuse a valid traceparent, else fresh()
   M->>M: set CURRENT for this task, open the log span
   M->>H: next.run(request)
   alt handler succeeds
