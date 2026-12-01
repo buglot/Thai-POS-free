@@ -70,7 +70,7 @@ classDiagram
   health ..> Health : healthz writes
 ```
 
-The same diagram as a picture, for places that cannot draw Mermaid, such as a pull request description: `server-classes.png`, when the lead renders it. When you change the diagram above, render the picture again.
+The same diagram as a picture, for places that cannot draw Mermaid, such as a pull request description: [`server-classes.png`](server-classes.png). When you change the diagram above, render the picture again.
 
 | Arrow | Meaning |
 | --- | --- |
