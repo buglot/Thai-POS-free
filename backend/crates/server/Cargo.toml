@@ -1,0 +1,27 @@
+[package]
+name = "pos-server"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The web framework. `tokio` and `http1` let `axum::serve` listen on a socket. `json` writes the health body.
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "tokio"] }
+# The trace ID middleware that wraps every route.
+pos-kernel = { path = "../kernel" }
+# The health body is JSON.
+serde = { version = "1", features = ["derive"] }
+# The runtime. `net` for the socket, `signal` for Ctrl+C and SIGTERM, `io-util` and `time` for the health check.
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "time"] }
+# Log lines.
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+# Writes log lines to stdout. `env-filter` reads `RUST_LOG`.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "std"] }
+
+[dev-dependencies]
+serde_json = "1"
+# `oneshot` sends one request to a router without a network.
+tower = { version = "0.5", features = ["util"] }
