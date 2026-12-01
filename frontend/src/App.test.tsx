@@ -54,7 +54,7 @@ test('ok_switch_changes_every_text', async () => {
   for (const key of shown) {
     expect(screen.getByText(TEXTS.en[key])).toBeInTheDocument();
   }
-  expect(screen.getByText(`${TEXTS.en['health.traceId']}:`, { exact: false })).toBeInTheDocument();
+  expect(screen.getByText(TEXTS.en['health.traceId'])).toBeInTheDocument();
   expect(screen.queryByText(/[\u0E00-\u0E7F]/u, { ignore: 'button' })).toBeNull();
 });
 
@@ -71,4 +71,19 @@ test('ng_outside_provider', () => {
   const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
   expect(() => render(<App fetchFn={up} />)).toThrow('LanguageProvider');
   quiet.mockRestore();
+});
+
+/** ok_badge_matches_state: each status has the badge colour of its state, from the UI kit. */
+test('ok_badge_matches_state', async () => {
+  show(up);
+  expect(screen.getByText(TEXTS.th['health.checking'])).toHaveClass('badge', 'checking');
+  expect(await screen.findByText(TEXTS.th['health.up'])).toHaveClass('badge', 'up');
+});
+
+/** ng_down_badge_is_red: an unreachable server never shows the green badge. */
+test('ng_down_badge_is_red', async () => {
+  show(down);
+  const badge = await screen.findByText(TEXTS.th['health.down']);
+  expect(badge).toHaveClass('badge', 'down');
+  expect(badge).not.toHaveClass('up');
 });

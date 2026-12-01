@@ -1,4 +1,5 @@
 // The app shell: a top bar with the language button, and the server status.
+// It follows the UI kit in docs/ux/T-10-ui-kit.png. The classes are in style.css.
 //
 // Later stories put their screens in `<main>`. The shell checks the server once when it opens.
 //
@@ -33,12 +34,12 @@ export function App(props: { readonly fetchFn: Fetch }) {
     <div lang={lang} className="shell">
       <header className="bar">
         <h1>{t('app.name')}</h1>
-        <button type="button" onClick={toggle}>
+        <button type="button" className="btn on-bar" onClick={toggle}>
           {t('lang.switch')}
         </button>
       </header>
       <main>
-        <section className="health" aria-live="polite">
+        <section className="card" aria-live="polite">
           <h2>{t('health.title')}</h2>
           <HealthText health={health} />
         </section>
@@ -52,7 +53,7 @@ function HealthText(props: { readonly health: Health }) {
   const health = props.health;
 
   if (health.state === 'checking') {
-    return <p>{t('health.checking')}</p>;
+    return <span className="badge checking">{t('health.checking')}</span>;
   }
 
   let status = t('health.down');
@@ -61,10 +62,9 @@ function HealthText(props: { readonly health: Health }) {
   }
   return (
     <>
-      <p className={health.state}>{status}</p>
-      <p>
-        {t('health.traceId')}: <code>{health.traceId}</code>
-      </p>
+      <span className={`badge ${health.state}`}>{status}</span>
+      <p className="label">{t('health.traceId')}</p>
+      <p className="trace">{health.traceId}</p>
     </>
   );
 }

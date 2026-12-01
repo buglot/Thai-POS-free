@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><title>T-10 shell</title>
+<style>
+  .frame { border: 1px solid #c9cdd2; border-radius: 12px; overflow: hidden; background: var(--page); display: flex; flex-direction: column; }
+  .phone { width: 375px; height: 520px; }
+  .desk { width: 1024px; height: 520px; }
+  .desk main { padding: 24px; }
+  main { padding: 16px; }
+  .cap { font-size: 14px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; }
+  .cap b { color: var(--ink); }
+  .row { align-items: flex-start; }
+  .card .badge { margin-bottom: 12px; }
+</style></head>
+<body>
+<div class="sheet">
+  <h1>T-10 app shell, draft 1</h1>
+  <p class="sub">Phone 375 px wide and desktop 1024 px wide, at real size. Later stories put their screens where the card is.</p>
+  <div class="row">
+    <div>
+      <div class="frame phone">
+        <div class="bar"><b>Thai POS</b><button class="btn m onbar">English</button></div>
+        <main><div class="card"><h2>เซิร์ฟเวอร์</h2><span class="badge checking">กำลังตรวจเซิร์ฟเวอร์</span></div></main>
+      </div>
+      <div class="cap"><b>1. Opening, Thai.</b> Up to 5 seconds.</div>
+    </div>
+    <div>
+      <div class="frame phone">
+        <div class="bar"><b>Thai POS</b><button class="btn m onbar">English</button></div>
+        <main><div class="card"><h2>เซิร์ฟเวอร์</h2><span class="badge up">เซิร์ฟเวอร์ทำงานอยู่</span>
+          <p style="font-size:14px;color:#555b61">รหัสติดตาม (Trace ID)</p><p class="trace">cd37254f4e1e7c984fc18792a0d11989</p></div></main>
+      </div>
+      <div class="cap"><b>2. Running, Thai.</b> The ID is the same as in the server log.</div>
+    </div>
+    <div>
+      <div class="frame phone">
+        <div class="bar"><b>Thai POS</b><button class="btn m onbar">ภาษาไทย</button></div>
+        <main><div class="card"><h2>Server</h2><span class="badge down">The server is not answering</span>
+          <p style="font-size:14px;color:#555b61">Trace ID</p><p class="trace">939ed1def37006d35dd6c405c7e211f7</p></div></main>
+      </div>
+      <div class="cap"><b>3. Not answering, English.</b> Staff read the ID to support.<br>The button shows the language it switches to.</div>
+    </div>
+  </div>
+  <div style="margin-top:32px">
+    <div class="frame desk">
+      <div class="bar" style="padding:0 24px"><b>Thai POS</b><button class="btn m onbar">English</button></div>
+      <main><div class="card" style="max-width:512px"><h2>เซิร์ฟเวอร์</h2><span class="badge up">เซิร์ฟเวอร์ทำงานอยู่</span>
+        <p style="font-size:14px;color:#555b61">รหัสติดตาม (Trace ID)</p><p class="trace">cd37254f4e1e7c984fc18792a0d11989</p></div></main>
+    </div>
+    <div class="cap"><b>4. Desktop or tablet, Thai.</b> Same parts. Page padding 24 px, card at most 512 px wide.</div>
+  </div>
+</div>
+</body>
+</html>

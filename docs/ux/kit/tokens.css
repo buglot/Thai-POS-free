@@ -1,0 +1,79 @@
+/* Design tokens for the Thai POS. The app's CSS uses the same names and values. */
+:root {
+  --navy: #1f4e79;
+  --navy-dark: #163a5c;
+  --navy-light: #e8eef5;
+  --green: #1b7a3a;
+  --green-light: #e6f4ea;
+  --red: #b3261e;
+  --red-light: #fbe9e7;
+  --amber: #8a5a00;
+  --amber-light: #fff4dc;
+  --ink: #1a1a1a;
+  --ink-2: #555b61;
+  --line: #d5d9de;
+  --page: #f6f6f4;
+  --card: #ffffff;
+
+  --font: 'Noto Sans Thai', 'Leelawadee UI', 'Sarabun', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: #fff; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 16px/1 var(--font); border-radius: var(--radius); border: 1px solid transparent;
+  padding: 0 20px; min-width: 96px; cursor: pointer;
+}
+.btn.l { height: 56px; font-size: 18px; padding: 0 24px; min-width: 120px; }
+.btn.m { height: 44px; }
+.primary { background: var(--navy); color: #fff; }
+.primary.hover { background: var(--navy-dark); }
+.primary.pressed { background: var(--navy-dark); box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.secondary { background: #fff; color: var(--navy); border-color: var(--navy); }
+.danger { background: var(--red); color: #fff; }
+.onbar { background: transparent; color: #fff; border-color: #fff; }
+.disabled { background: #e3e5e8; color: #8a9096; border-color: #e3e5e8; }
+.focus { outline: 3px solid #f2b705; outline-offset: 2px; }
+.spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; }
+
+/* Field */
+.field > * { align-self: stretch; }
+.field label { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+.field .box { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 14px;
+  display: flex; align-items: center; font-size: 16px; background: #fff; }
+.field.err .box { border: 2px solid var(--red); }
+.field .msg { font-size: 14px; color: var(--red); margin-top: 6px; }
+
+/* Status */
+.badge { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 14px; font-weight: 600; }
+.badge::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.badge.up { color: var(--green); background: var(--green-light); }
+.badge.down { color: var(--red); background: var(--red-light); }
+.badge.checking { color: var(--amber); background: var(--amber-light); }
+
+/* Shell */
+.bar { height: 56px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.bar b { font-size: 20px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.card h2 { margin: 0 0 12px; font-size: 20px; }
+.card p { margin: 0 0 8px; line-height: 1.6; }
+.trace { font: 14px var(--mono); word-break: break-all; color: var(--ink-2); }
+
+/* Sheet layout, only for these pictures */
+.sheet { padding: 40px; width: max-content; }
+.sheet h1 { font-size: 28px; margin: 0 0 4px; }
+.sheet .sub { color: var(--ink-2); margin: 0 0 32px; }
+.sec { margin-bottom: 36px; }
+.sec h3 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.row { display: flex; gap: 24px; align-items: flex-end; flex-wrap: nowrap; }
+.cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.note { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.dim { font: 12px var(--mono); color: #c2185b; }
+.sw { width: 120px; height: 64px; border-radius: var(--radius); border: 1px solid var(--line); }
