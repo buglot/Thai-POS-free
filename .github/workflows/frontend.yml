@@ -35,7 +35,7 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
-      - name: Build
-        run: npx vite build
+      - name: Build the static export
+        run: npm run build
       - name: Known vulnerabilities in dependencies
         run: npm audit --audit-level=high

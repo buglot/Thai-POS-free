@@ -1,3 +1,7 @@
 node_modules/
-dist/
+.next/
+out/
+next-env.d.ts
 *.tsbuildinfo
+# Written by `next dev` for AI tools. It re-creates the file on every run.
+AGENTS.md
