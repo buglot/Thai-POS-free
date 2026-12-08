@@ -690,7 +690,7 @@ There is no `down` migration. A shop goes back by restoring a backup.
 
 ### Run
 
-The server calls `pos_db::migrate` at start, before it listens. T-09 wires this.
+The server will call `pos_db::migrate` at start, before it listens. T-09 is merged without a database, so a small task after T-08 wires this, with `POS_DATABASE_URL` and Postgres in Compose.
 sea-orm-migration writes each applied migration to the table `seaql_migrations`, so a second start does nothing.
 sea-orm-migration runs a migration in a transaction only on Postgres by default. Each of our migrations sets `use_transaction()` to `Some(true)`, so SQLite also runs it in one transaction. A failed migration leaves the database as it was, and the server stops with exit code 1.
 
@@ -749,7 +749,7 @@ The T-08 tests:
 
 | Question | Story |
 | --- | --- |
-| Who creates the first admin account on a new shop? I suggest the server creates it at first start from a password in an environment variable. | US-001 or T-09 |
+| Who creates the first admin account on a new shop? I suggest the server creates it at first start from a password in an environment variable. | US-001, or the task that wires the database into the server |
 | Does the menu need categories, such as drinks and dishes? It would be two new tables, `menu_categories` and a link table to `menu_items`, so T-08 does not need to know now. | US-005 |
 | A refund on a later day changes the report of the sale's day. Is that what you want, or should the refund show on its own day? | US-017, US-020 |
 | Keep the `cancelled` order status for a table opened by mistake? | No story yet |
