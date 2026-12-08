@@ -1,0 +1,29 @@
+[package]
+name = "pos-db"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# `test_databases()`, for the tests of this crate and of each service crate.
+test-util = ["dep:tempfile"]
+
+[dependencies]
+# The domain types that each column holds.
+pos-domain = { path = "../domain" }
+# Turns `_at_ms` columns into `DateTime<Utc>` and back.
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+# The ORM. Both databases, on the tokio runtime. No TLS: the server and the database share one machine or one network.
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "runtime-tokio", "sqlx-postgres", "sqlx-sqlite"] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["runtime-tokio", "sqlx-postgres", "sqlx-sqlite"] }
+# Each test gets a new SQLite file in a temporary folder.
+tempfile = { version = "3", optional = true }
+# Reads a `client_id` column. Makes the random name of each Postgres test database.
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+pos-db = { path = ".", features = ["test-util"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
