@@ -88,6 +88,13 @@ classDiagram
     TooLarge
   }
 
+  class OrderStatus {
+    <<enum, order.rs>>
+    Open
+    Paid
+    Cancelled
+  }
+
   class ItemStatus {
     <<enum, order.rs>>
     Requested
@@ -186,6 +193,7 @@ The same diagram as a picture, for places that cannot draw Mermaid, such as a pu
 | `PromptPayKind` | `promptpay.rs` | Mobile, tax ID or e-wallet. | Each kind goes in its own sub-field of field 29. |
 | `PromptPayIdError` | `promptpay.rs` | Why `parse` refused: wrong format, or wrong check digit. | A screen shows a different text for each reason. |
 | `PromptPayAmountError` | `promptpay.rs` | Why `qr_text` refused: zero or less, or too large. | A bill with nothing left to pay needs no QR. |
+| `OrderStatus` | `order.rs` | Where one order is: open, paid or cancelled. | Paid and cancelled are final. Only an open order keeps its table busy. |
 | `ItemStatus` | `order.rs` | Where one order item is: requested, queued, cooking, ready, served or voided. | `moves` lists every allowed move in one place. Voided is final. |
 | `AllowedMove` | `order.rs` | A move the rules allow, the permission it needs, and the request's trace ID. | The caller checks `role.can(permission)`. T-08 saves it as an order history row. |
 | `RefusedMove` | `order.rs` | A move the rules refuse, and the request's trace ID. | The error on screen and the log line name the request. |

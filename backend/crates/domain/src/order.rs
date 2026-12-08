@@ -1,9 +1,10 @@
-//! The state of one item on an order, and the moves between states.
+//! The state of one order and of one item on it, and the moves between item states.
 //!
 //! Types in this file:
 //!
 //! | Type          | Holds                                                     | Why                                                    |
 //! | ------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+//! | `OrderStatus` | Whether an order is open, paid or cancelled               | The database stores it. Only an open order takes new items. |
 //! | `ItemStatus`  | Where one item is, from a customer's request to the table | `ItemStatus::moves` lists every allowed move in one place. |
 //! | `AllowedMove` | The two states, the permission the move needs, and the request's `TraceId` | T-08 saves it as one order history row. |
 //! | `RefusedMove` | The two states of a move that is not allowed, and the request's `TraceId` | The error on screen and the log line name the request. |
@@ -34,6 +35,17 @@
 
 use crate::role::Permission;
 use crate::trace_id::TraceId;
+
+/// Where one order is. `Paid` and `Cancelled` are final.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum OrderStatus {
+    /// Seated or waiting for takeaway (สั่งกลับบ้าน). The table is busy.
+    Open,
+    /// The payments reached the bill total. The table is free.
+    Paid,
+    /// Opened by mistake and closed with nothing to pay. The table is free.
+    Cancelled,
+}
 
 /// Where one order item is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

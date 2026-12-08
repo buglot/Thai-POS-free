@@ -20,6 +20,21 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # pos-db runs each test on SQLite and on this Postgres. With CI set and no URL, the tests fail.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      POS_TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
