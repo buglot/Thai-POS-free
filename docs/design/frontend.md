@@ -1,6 +1,6 @@
 # Frontend: class diagram
 
-The React app in `frontend/`. Today it is the app shell: a language button and the server status.
+The Next.js app in `frontend/`, built as a static export. Today it is the app shell: a language button and the server status.
 Read this page first when you come back to the code. Then read the file named in each box.
 
 Rule: a pull request that adds or changes a type, a component or a text key in `frontend/src` updates this page in the same pull request.
@@ -14,9 +14,14 @@ A `+` marks something exported, a `-` something private to its file.
 classDiagram
   direction LR
 
-  class main {
-    <<module, main.tsx>>
-    starts App in the root element with the real fetch
+  class RootLayout {
+    <<Next.js layout, app/layout.tsx>>
+    html lang th, title, font, style.css
+  }
+
+  class Page {
+    <<Next.js page, app/page.tsx, use client>>
+    starts App with the real fetch
   }
 
   class App {
@@ -89,8 +94,9 @@ classDiagram
     a function like fetch, url and init to Response
   }
 
-  main --> LanguageProvider : wraps
-  main --> App : passes fetch
+  RootLayout *-- Page
+  Page --> LanguageProvider : wraps
+  Page --> App : passes fetch
   LanguageProvider --> Language : provides
   App --> language : useLanguage
   HealthText --> language : useLanguage
@@ -110,7 +116,8 @@ classDiagram
 | `LanguageProvider`, `useLanguage`, `Language` | `src/i18n/language.tsx` | The chosen language for every screen. It starts in Thai. |
 | `checkHealth`, `newTraceparent`, `Health`, `Fetch` | `src/health.ts` | Calls `/healthz` with a fresh `traceparent`, stops after 5 seconds. |
 | `App`, `HealthText` | `src/App.tsx` | The shell: top bar, language button, server status with the trace ID. |
-| `main` | `src/main.tsx` | Starts the app with the real `fetch`. |
+| `RootLayout` | `src/app/layout.tsx` | The page frame: `lang="th"`, title, font and styles. |
+| `Page` | `src/app/page.tsx` | The only page. Runs in the browser and starts the app with the real `fetch`. |
 
 ## Server check
 

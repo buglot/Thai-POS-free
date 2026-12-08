@@ -1,6 +1,6 @@
 # Frontend
 
-React, TypeScript and Vite. The design is in [`docs/design/frontend.md`](../docs/design/frontend.md).
+React, TypeScript and Next.js, built as a static export in `out/`. Tests run with Vitest. The design is in [`docs/design/frontend.md`](../docs/design/frontend.md).
 
 ## Run
 
@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open the address Vite prints. `/healthz` goes to the server on port 8080.
+Open the address Next.js prints. `/healthz` goes to the server on port 8080.
+
+`npm run build` writes the static export to `out/`. It needs no Node server.
 
 ## Check
 
