@@ -6,7 +6,7 @@ Status: proposed. The code is written after the owner approves this page.
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Vite | See below |
+| Frontend | React, TypeScript, Next.js as a static export | The owner chose Next.js in #24. See below |
 | Backend | Rust with axum | The compiler checks every state and error path, which helps both AI and human review |
 | ORM | SeaORM | One set of entities for Postgres and SQLite, async, with relations between tables |
 | Database | Postgres. SQLite for tests and a one-computer shop | One schema and one migration for both |
@@ -16,6 +16,8 @@ Status: proposed. The code is written after the owner approves this page.
 ### React or Vue
 
 I recommend React. Both can build this product. React has more public code, so AI tools make fewer mistakes with it, and hiring is easier. Vue has less boilerplate in forms. The choice is cheap to change now and costly after T-10.
+
+In #24 the owner chose Next.js on top of React. It builds a static export, so the shop runs no Node server and the Rust server stays the only backend.
 
 ## Services
 
